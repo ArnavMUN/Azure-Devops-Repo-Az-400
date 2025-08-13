@@ -1,0 +1,22 @@
+trigger:
+- master
+
+pool:
+  name: Default
+
+steps:
+- checkout: self
+
+#.NET build and test
+- script: dotnet build MyAspNetApp.sln
+  displayName: 'Build .NET solution'
+
+- script: dotnet test MyAspNetApp.Tests/MyAspNetApp.Tests.csproj --logger:trx
+  displayName: 'Run xunit tests'
+
+#python install and test
+- script: pip install --upgrade pip
+  displayName: 'Upgrade pip'
+
+- script: pytest
+  displayName: 'Run Python tests'

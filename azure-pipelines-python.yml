@@ -1,0 +1,48 @@
+#the pipeline runs automatically on every push to the master branch
+# pool - uses the agent pool named as default
+# strategy matrix - the pipelines will run each 3 jobs in parallel one for each python version
+# continued --- for each job , python.version is set accordingly
+
+#steps - checkout code - checks out the repo code , install the dependencies using pip and archive the entire working directory in the zip file named with build ID and python version
+#publishes the zip archives as a build named as drop
+#also installs pytest and pytest-azurepipelines and then runs all tests using pytest
+trigger:
+- master
+
+pool:
+  name: Default    # <-- replace with your pool name
+
+strategy:
+  matrix:
+    Python310:
+      python.version: '3.10'
+    Python311:
+      python.version: '3.11'
+    Python312:
+      python.version: '3.12'
+
+steps:
+- checkout: self
+- script: |
+    py -$(python.version) -m pip install --upgrade pip
+  displayName: 'Install dependencies'
+
+- task: ArchiveFiles@2
+  displayName: 'Archive files'
+  inputs:
+    rootFolderOrFile: $(System.DefaultWorkingDirectory)
+    includeRootFolder: false
+    archiveType: zip
+    archiveFile: $(BuildArtifactStagingDirectory)/$(Build.BuildId)-$(python.version).zip
+    replaceExistingArchive: true
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
+    publishLocation: 'Container'
+
+- script: |
+    py -$(python.version) -m pip install pytest pytest-azurepipelines
+    py -$(python.version) -m pytest
+  displayName: 'pytest'

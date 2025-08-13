@@ -1,0 +1,10 @@
+trigger:
+- master
+
+pool:
+  name: Default
+
+steps:
+- checkout: self
+- script: echo Hello from self-hosted agent!
+  displayName: 'Run a one-line script'

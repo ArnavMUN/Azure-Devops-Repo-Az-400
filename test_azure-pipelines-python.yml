@@ -1,0 +1,14 @@
+trigger:
+- master
+
+pool:
+  name: Default
+
+steps:
+- checkout: self
+
+- script: pip install --upgrade pip
+  displayName: 'Install dependencies'
+
+- script: pytest
+  displayName: 'Run tests'
